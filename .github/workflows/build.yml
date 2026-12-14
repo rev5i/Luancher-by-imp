@@ -1,0 +1,40 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.7
+
+      - name: Arrange project
+        run: |
+          mkdir -p app/src/main/java/com/example/simplelauncher
+          mkdir -p app/src/main/res/layout app/src/main/res/values app/src/main/res/drawable
+          mv root-build.gradle build.gradle
+          mv app-build.gradle app/build.gradle
+          mv AndroidManifest.xml app/src/main/
+          mv *.java app/src/main/java/com/example/simplelauncher/
+          mv activity_main.xml item_app.xml app/src/main/res/layout/
+          mv launcher_theme.xml app/src/main/res/values/
+          mv ic_launcher.xml app/src/main/res/drawable/
+
+      - name: Build
+        run: gradle assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SimpleLauncher-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
